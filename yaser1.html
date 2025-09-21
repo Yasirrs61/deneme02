@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ömür Boyu Mutlu Olalım 💖</title>
+<style>
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #ffb6c1, #ffc0cb, #ff69b4);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+    flex-direction: column;
+    text-align: center;
+    overflow: hidden;
+  }
+
+  h1 {
+    color: #d6336c;
+    font-size: 2.2rem;
+    text-shadow: 1px 1px 5px #fff;
+    margin-bottom: 40px;
+    transition: all 0.5s ease;
+  }
+
+  .btn-container {
+    position: relative;
+    transition: all 0.5s ease;
+  }
+
+  .btn {
+    padding: 15px 40px;
+    font-size: 1.2rem;
+    margin: 15px;
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+  }
+
+  #yesBtn {
+    background-color: #ff3366;
+    color: #fff;
+    font-weight: bold;
+    transform: scale(0.3);
+  }
+
+  #noBtn {
+    background-color: #fff;
+    color: #ff3366;
+    border: 2px solid #ff3366;
+    font-weight: bold;
+  }
+
+  #confetti {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Ortadan çıkan kedi */
+  #cat {
+    position: fixed;
+    bottom: -300px; /* ekran dışından başlar */
+    left: 50%;
+    transform: translateX(-50%);
+    width: 200px;
+    display: none;
+    z-index: 4;
+    transition: all 3s ease;
+  }
+</style>
+</head>
+<body>
+
+<h1 id="question">Benimle bir ömür boyu mutlu olmaya ne dersin?</h1>
+
+<div class="btn-container" id="buttons">
+  <button id="yesBtn" class="btn">Evet 💖</button>
+  <button id="noBtn" class="btn">Hayır 😢</button>
+</div>
+
+<canvas id="confetti"></canvas>
+
+<!-- Kedi resmi (animasyon için) -->
+<canvas id="confetti"></canvas>
+<img id="cat" src="kedii.jpg" alt="Sarilan Kedi">
+</body>
+
+
+<script>
+const yesBtn = document.getElementById('yesBtn');
+const noBtn = document.getElementById('noBtn');
+const question = document.getElementById('question');
+const buttons = document.getElementById('buttons');
+const cat = document.getElementById('cat');
+const canvas = document.getElementById('confetti');
+const ctx = canvas.getContext('2d');
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let scale = 0.3;
+
+// Hayır butonuna basıldıkça evet butonu büyüyor
+noBtn.addEventListener('click', () => {
+  scale += 0.2;
+  yesBtn.style.transform = `scale(${scale})`;
+});
+
+// Evet butonuna tıklandığında
+yesBtn.addEventListener('click', () => {
+  startConfetti();
+
+  // Butonları ve yazıyı kaybettir
+  buttons.style.opacity = 0;
+  question.style.opacity = 0;
+
+  // Kedi görünür ve yavaşça çıkıyor
+  cat.style.display = 'block';
+  setTimeout(() => {
+    cat.style.bottom = '50%'; // ekran ortasına doğru çıkıyor
+  }, 100);
+});
+
+// Konfeti efekti
+function startConfetti() {
+  const confettis = [];
+  for (let i = 0; i < 200; i++) {
+    confettis.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height - canvas.height,
+      r: Math.random() * 6 + 4,
+      d: Math.random() * 20 + 10,
+      color: `hsl(${Math.random()*360}, 100%, 50%)`,
+      tilt: Math.floor(Math.random() * 10) - 10,
+      tiltAngleIncremental: (Math.random() * 0.07) + 0.05,
+      tiltAngle: 0
+    });
+  }
+
+  function draw() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    confettis.forEach(c => {
+      ctx.beginPath();
+      ctx.lineWidth = c.r / 2;
+      ctx.strokeStyle = c.color;
+      ctx.moveTo(c.x + c.tilt + c.r / 4, c.y);
+      ctx.lineTo(c.x + c.tilt, c.y + c.tilt + c.r / 4);
+      ctx.stroke();
+
+      c.tiltAngle += c.tiltAngleIncremental;
+      c.y += (Math.cos(c.d) + 3 + c.r/2)/2;
+      c.x += Math.sin(c.d);
+
+      if (c.y > canvas.height) {
+        c.y = -10;
+        c.x = Math.random()*canvas.width;
+      }
+    });
+    requestAnimationFrame(draw);
+  }
+
+  draw();
+}
+</script>
+
+</body>
+</html>
